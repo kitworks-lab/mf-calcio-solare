@@ -1,0 +1,177 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Calcio Solare — Golden-Hour 5v5 Tactical Soccer</title>
+  <link rel="stylesheet" href="./styles.css" />
+</head>
+<body>
+  <main class="stage-viewport">
+    <section class="broadcast-stage" aria-label="Calcio Solare Match Broadcast">
+      <canvas id="pitch-canvas" width="1280" height="720"></canvas>
+
+      <header class="hud-scoreboard" aria-label="Match Scoreboard">
+        <div class="bug-team bug-home">
+          <span class="bug-swatch swatch-home" aria-hidden="true"></span>
+          <span class="bug-code">SOL</span>
+          <span class="bug-score" id="hud-score-home">0</span>
+        </div>
+        <span class="bug-sep" aria-hidden="true">-</span>
+        <div class="bug-team bug-away">
+          <span class="bug-score" id="hud-score-away">0</span>
+          <span class="bug-code">MIS</span>
+          <span class="bug-swatch swatch-away" aria-hidden="true"></span>
+        </div>
+        <span class="bug-divider" aria-hidden="true"></span>
+        <div class="bug-clock-group">
+          <span class="bug-clock" id="hud-clock">00:00</span>
+          <span class="bug-half" id="hud-half">1ST</span>
+        </div>
+        <span class="bug-divider" aria-hidden="true"></span>
+        <div class="bug-tactic" id="hud-tactic">1-2-1 BALANCED</div>
+      </header>
+
+      <div class="hud-top-right">
+        <span class="hud-status-pill is-press" id="hud-press-badge">TEAM PRESS</span>
+        <span class="hud-status-pill is-halftime" id="hud-halftime-pill">HALF TIME</span>
+        <button type="button" class="hud-utility-btn" id="hud-mute-btn" title="Toggle Audio (M)">SOUND ON</button>
+      </div>
+
+      <div class="goal-banner" id="goal-banner" data-team="home" role="status" aria-live="polite">
+        <div class="goal-banner-accent"></div>
+        <span class="goal-banner-tag">GOAL!</span>
+        <span class="goal-banner-club" id="goal-banner-club">SOLARE SC</span>
+        <span class="goal-banner-dot" aria-hidden="true">&middot;</span>
+        <span class="goal-banner-scorer" id="goal-banner-scorer">#9 V. ROSSI</span>
+        <span class="goal-banner-dot" aria-hidden="true">&middot;</span>
+        <span class="goal-banner-minute" id="goal-banner-minute">78'</span>
+      </div>
+
+      <footer class="hud-controls" aria-label="Controls Reference">
+        <span><b>WASD</b> Move</span><span class="ctrl-dot">&middot;</span>
+        <span><b>Mouse</b> Aim</span><span class="ctrl-dot">&middot;</span>
+        <span><b>LMB / Space</b> Shoot &amp; Tackle</span><span class="ctrl-dot">&middot;</span>
+        <span><b>RMB / E</b> Pass &amp; Loft</span><span class="ctrl-dot">&middot;</span>
+        <span><b>Shift</b> Sprint</span><span class="ctrl-dot">&middot;</span>
+        <span><b>F</b> Team Press</span><span class="ctrl-dot">&middot;</span>
+        <span><b>Q</b> Switch / Run</span><span class="ctrl-dot">&middot;</span>
+        <span><b>1 / 2 / 3</b> Tactics</span>
+      </footer>
+
+      <div class="overlay-backdrop" id="title-overlay">
+        <div class="editorial-card title-card">
+          <div class="card-kicker">SOLSTICE CUP &middot; STADIO SOLARE</div>
+          <h1 class="title-heading">CALCIO SOLARE</h1>
+          <p class="title-sub">Golden-Hour 5v5 Mediterranean Tactical Soccer</p>
+          <div class="matchup-ribbon">
+            <div class="club-pill">
+              <span class="crest crest-home" aria-hidden="true"></span>
+              <div class="club-meta"><strong>SOLARE SC</strong><span>Home &middot; You</span></div>
+            </div>
+            <span class="matchup-vs">VS</span>
+            <div class="club-pill">
+              <div class="club-meta club-meta-right"><strong>MISTRAL FC</strong><span>Away &middot; Rival AI</span></div>
+              <span class="crest crest-away" aria-hidden="true"></span>
+            </div>
+          </div>
+          <div class="option-grid">
+            <div class="option-group">
+              <span class="option-label">MATCH LENGTH</span>
+              <div class="segmented-row">
+                <button type="button" class="seg-btn is-selected" data-match-length="2m">2 MIN</button>
+                <button type="button" class="seg-btn" data-match-length="3m">3 MIN</button>
+              </div>
+            </div>
+            <div class="option-group">
+              <span class="option-label">DIFFICULTY</span>
+              <div class="segmented-row">
+                <button type="button" class="seg-btn" data-difficulty="club">CLUB</button>
+                <button type="button" class="seg-btn is-selected" data-difficulty="derby">DERBY</button>
+                <button type="button" class="seg-btn" data-difficulty="final">FINAL</button>
+              </div>
+            </div>
+          </div>
+          <button type="button" class="primary-cta" id="btn-kickoff">KICK OFF</button>
+          <div class="title-hint">Press <b>Space</b> or <b>Enter</b> to start &middot; Manage stamina, curl rising shots, press in shape</div>
+        </div>
+      </div>
+
+      <div class="overlay-backdrop is-hidden" id="pause-overlay">
+        <div class="editorial-card pause-card">
+          <div class="card-kicker">MATCH PAUSED</div>
+          <h2 class="pause-heading">TACTICAL TIMEOUT</h2>
+          <div class="pause-actions">
+            <button type="button" class="primary-cta" id="btn-resume">RESUME MATCH</button>
+            <button type="button" class="secondary-cta" id="btn-restart-pause">RESTART</button>
+          </div>
+        </div>
+      </div>
+
+      <div class="overlay-backdrop is-hidden" id="fulltime-overlay">
+        <div class="editorial-card fulltime-card">
+          <div class="ft-header-row">
+            <span class="ft-kicker">FULL TIME &middot; 90:00</span>
+            <span class="ft-outcome" id="ft-outcome" data-result="win">SOLARE SC VICTORY</span>
+          </div>
+          <div class="ft-scoreboard">
+            <div class="ft-club">
+              <span class="crest crest-home" aria-hidden="true"></span>
+              <span class="ft-club-name">SOLARE SC</span>
+            </div>
+            <div class="ft-scoreline">
+              <span class="ft-score-num" id="ft-score-home">3</span>
+              <span class="ft-score-dash">-</span>
+              <span class="ft-score-num" id="ft-score-away">2</span>
+            </div>
+            <div class="ft-club ft-club-away">
+              <span class="ft-club-name">MISTRAL FC</span>
+              <span class="crest crest-away" aria-hidden="true"></span>
+            </div>
+          </div>
+          <div class="ft-scorers-row" id="ft-scorers"></div>
+          <div class="ft-stats-table">
+            <div class="ft-stat-block">
+              <div class="ft-stat-row">
+                <span class="ft-val ft-val-home" id="ft-poss-home">57%</span>
+                <span class="ft-stat-label">POSSESSION</span>
+                <span class="ft-val ft-val-away" id="ft-poss-away">43%</span>
+              </div>
+              <div class="ft-bar"><span class="ft-bar-home" id="ft-bar-poss" style="width:57%"></span></div>
+            </div>
+            <div class="ft-stat-block">
+              <div class="ft-stat-row">
+                <span class="ft-val ft-val-home" id="ft-shots-home">9 (6)</span>
+                <span class="ft-stat-label">SHOTS (ON TARGET)</span>
+                <span class="ft-val ft-val-away" id="ft-shots-away">6 (4)</span>
+              </div>
+              <div class="ft-bar"><span class="ft-bar-home" id="ft-bar-shots" style="width:60%"></span></div>
+            </div>
+            <div class="ft-stat-block">
+              <div class="ft-stat-row">
+                <span class="ft-val ft-val-home" id="ft-pass-home">86%</span>
+                <span class="ft-stat-label">PASS ACCURACY</span>
+                <span class="ft-val ft-val-away" id="ft-pass-away">78%</span>
+              </div>
+              <div class="ft-bar"><span class="ft-bar-home" id="ft-bar-pass" style="width:52%"></span></div>
+            </div>
+            <div class="ft-stat-block">
+              <div class="ft-stat-row">
+                <span class="ft-val ft-val-home" id="ft-stam-home">84%</span>
+                <span class="ft-stat-label">STAMINA EFFICIENCY</span>
+                <span class="ft-val ft-val-away" id="ft-stam-away">71%</span>
+              </div>
+              <div class="ft-bar"><span class="ft-bar-home" id="ft-bar-stam" style="width:54%"></span></div>
+            </div>
+          </div>
+          <div class="ft-actions">
+            <button type="button" class="primary-cta" id="btn-play-again">PLAY AGAIN</button>
+            <button type="button" class="secondary-cta is-hidden" id="btn-golden-goal">GOLDEN GOAL</button>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+  <script type="module" src="./src/main.js"></script>
+</body>
+</html>
